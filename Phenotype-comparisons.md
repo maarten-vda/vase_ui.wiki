@@ -10,7 +10,7 @@ participant_id	hpo_id
 002	HP:0001263
 ```
 
-    python run_vase_ui.py --input cohort.xlsx --ped cohort.ped --output results \
+    vase_ui --input cohort.xlsx --ped cohort.ped --output results \
         --phenotype-similarity "$PHENOTYPES_TSV" --offline
 
 For each gene, VASE UI compares unordered pairs of affected carriers from **different PED families**. This excludes siblings and all other within-family comparisons. Each eligible pair has equal weight. Jaccard similarity divides the number of shared exact HPO IDs by the number of distinct IDs in either profile. If the example participants belong to different families, their score is 1/3. Duplicate annotations do not increase the score. Default Jaccard scoring uses only the TSV and requires no ontology or internet connection. The optional `--offline` flag also disables the UniProt fallback for unmapped genes.
@@ -43,7 +43,7 @@ proband_id	causative_gene
 ```
 
 ```bash
-python run_vase_ui.py --input cohort.xlsx --ped cohort.ped --output results \
+vase_ui --input cohort.xlsx --ped cohort.ped --output results \
     --phenotype-similarity phenotypes.tsv --compare-phenotype-metrics \
     --diagnoses diagnoses.tsv --offline --plots all --figure-style thesis
 ```

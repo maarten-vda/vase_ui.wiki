@@ -1,10 +1,31 @@
-VASE UI is used to convert Excel variant reports produced by [VASE](https://github.com/maarten-vda/vase) to HTML reports for ease of clinical interpretation. By default, each input produces the following reports and figures.
-1. Per-family report: Variants in the input VASE report organised by family ID, which is the same structure as the VASE excel reports.
-2. Per-gene report: Variants in the input VASE report organised by gene. This allows quick searching of variants in a gene of interest across a cohort.
-3. The per-gene workbook `<input-stem>_per_gene.xlsx` lists variant counts for each gene, including recurrent, de novo and ClinVar pathogenic variants.
-4. Cohort statistics: `<input-stem>_stats.tsv` with proband and family structure counts, total and de novo variant counts, variant counts by zygosity, recurrent variant counts, and compound heterozygous probands. De novo counts include variants carried by a proband whose two parents are present in the corresponding family sheet and have reference genotypes. Family structures count parents only when their samples are columns in the corresponding family sheet. Scaled counts count each site once per proband. For recurrence, the unit is a carried ALT allele observed in at least two families. The scaled recurrence count sums the number of distinct probands carrying each recurrent allele.
-5. Genome-wide density figure in PDF, SVG and PNG for reports with valid variant coordinates.
-6. Read depth histogram in PDF, SVG and 600 dpi PNG when carrier depths are available.
+## Find the right output
+
+For an input named `cohort.xlsx`, look for these files in the output directory. Each workbook gets its own set.
+
+| File | What to look for |
+| --- | --- |
+| `cohort_report.html` | Variants and sample genotypes for one family at a time |
+| `cohort_per_gene.html` | Variants in the same gene across families |
+| `cohort_per_gene.xlsx` | Counts for all genes and a separate candidate shortlist |
+| `cohort_stats.tsv` | Proband counts, family structures, zygosity, recurrence and de novo calls |
+| `cohort_ideogram.*` | Genome-wide variant density when coordinates are available |
+| `cohort_read_depth.*` | Depth histogram when carrier depths are available |
+
+Both basic figures come in PDF, SVG and PNG with a text legend. See [[Plots and figures]] for additional plots and options.
+
+## Review a variant
+
+1. Open the family report in a browser and choose a family. Check the proband's genotype alongside the parents' calls when available.
+2. Use the column filters to narrow the rows. Choose **Clear All Filters** to restore the table.
+3. Select **View per-gene report**, then choose the gene to compare observations across families. Check the position, REF and ALT before treating two observations as the same allele.
+
+Keep the HTML files together when moving a report. Large reports can split into numbered parts. Start with `cohort_report_part_001.html` if there is no single family report. The navigation links load other parts as needed.
+
+## Interpret the cohort counts
+
+The statistics file counts a parent in the family structure only if that parent's sample appears on the family sheet. A de novo call requires both parents to have fully called reference genotypes. A missing parent cannot support that call.
+
+Scaled site counts count each site once per proband. Recurrence uses individual ALT alleles carried in at least two families. For example, if two siblings in one family and one proband in another carry the same ALT, that contributes **one recurrent allele** and **three** to the scaled recurrence count.
 
 ## Reading the per-gene workbook
 
@@ -30,7 +51,7 @@ Sites are identified by chromosome, position, REF and the complete ALT field. Wh
 
 ## Candidate genes
 
-Every `_per_gene.xlsx` includes a second sheet named `Candidate_genes`. The first sheet retains all genes in the report. VASE UI automatically loads [data/default_candidate_genes.rules](https://github.com/maarten-vda/vase_ui/blob/main/data/default_candidate_genes.rules) from the installation directory. The full candidate list uses all families after any panel filtering. With `--undiagnosed`, `Candidate_genes_undiagnosed` applies the same rules independently to the selected family sheets. Variant and family counts, phenotype statistics, comparisons with other selected cohorts and predictor means are recalculated on this subset. The GO scores and reference annotations are shared. When evaluating rules for this sheet, both `n_families` and `n_families_undiagnosed` refer to the selected cohort. An empty selection produces an empty candidate sheet with headers.
+Every `_per_gene.xlsx` includes a second sheet named `Candidate_genes`. The first sheet retains all genes in the report. If the candidate sheet contains only headers, check the pass counts in `rule_summary`. VASE UI automatically loads [data/default_candidate_genes.rules](https://github.com/maarten-vda/vase_ui/blob/main/data/default_candidate_genes.rules) from the installation directory. The full candidate list uses all families after any panel filtering. With `--undiagnosed`, `Candidate_genes_undiagnosed` applies the same rules independently to the selected family sheets. Variant and family counts, phenotype statistics, comparisons with other selected cohorts and predictor means are recalculated on this subset. The GO scores and reference annotations are shared. When evaluating rules for this sheet, both `n_families` and `n_families_undiagnosed` refer to the selected cohort. An empty selection produces an empty candidate sheet with headers.
 
 The default rules exclude OBSCN, PLEC, NEB, SYNE1, MACF1 and TTN. All other genes appear once if they meet any of the following rules.
 
@@ -56,7 +77,7 @@ The `rule_summary` sheet records the name and expression of each rule for each c
 Copy the default file to keep its exclusions, edit the copy, then pass it with `--gene-hit-rules`. A custom file **replaces all default rules and exclusions** for every input workbook in that run. It controls both candidate lists, their evidence columns and the rule summary. The full gene summary remains available.
 
     cp data/default_candidate_genes.rules my_genes.rules
-    python run_vase_ui.py --input cohort.xlsx --ped cohort.ped \
+    vase_ui --input cohort.xlsx --ped cohort.ped \
         --output results --gene-hit-rules my_genes.rules
 
 Write one expression per line in a UTF-8 text file. Put an optional unique `[name]` above each expression. Unnamed rules receive a label based on their line number. A gene qualifies if any inclusion line matches. Lines starting with `EXCLUDE` override all inclusion lines, regardless of order. Blank lines and comments starting with `#` are ignored. For example, the following file selects genes based on recessive calls and GO scores, or on the proportion of families that are undiagnosed.
@@ -82,12 +103,12 @@ EXCLUDE Gene IN ("OBSCN", "PLEC", "NEB", "SYNE1", "MACF1", "TTN")
 
 Use one gene symbol per line. Matching is case-sensitive. To mark panel membership in the workbook and keep every gene in the reports and plots, run
 
-    python run_vase_ui.py --input cohort.xlsx --ped cohort.ped \
+    vase_ui --input cohort.xlsx --ped cohort.ped \
         --output results --panel "$PANEL_PATH"
 
 To restrict all reports and figures to panel genes, add `--panel-filter`. This replaces the previous custom panel filtering command.
 
-    python run_vase_ui.py --input cohort.xlsx --ped cohort.ped \
+    vase_ui --input cohort.xlsx --ped cohort.ped \
         --output results --panel "$PANEL_PATH" --panel-filter
 
 ## Identifier aliases

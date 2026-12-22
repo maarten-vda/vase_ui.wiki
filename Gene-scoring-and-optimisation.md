@@ -1,12 +1,23 @@
+## Choose a scoring model
+
+| Model | What connects a gene to the training set? | Option | Reference files |
+| --- | --- | --- | --- |
+| MANGO | Shared Gene Ontology annotations | `--make_go_enrichments` | Human GO annotations and the GO ontology |
+| huMAP-RWR | Paths through the hu.MAP protein interaction network | `--make_humap_rwr` | hu.MAP interaction pairs |
+
+Use either model alone or run both with the same training list. See [[Getting started]] for reference downloads and [[Gene Ontology similarity]] for the MANGO calculation.
+
+## Prepare the training list
+
 Both models accept a headerless list of human gene symbols, one per line, or a two-column TSV of symbols and positive integer proband counts. Use a single format throughout the file. The local gene map converts symbols to UniProt accessions. Use `--offline` to disable web lookups for unmapped symbols. A one-column list gives each mapped accession one vote, including when multiple aliases are present. In a two-column list all counts for the same accession are summed. Check for accidental duplicates before running.
 
-    python run_vase_ui.py --input cohort.xlsx --ped cohort.ped --offline \
+    vase_ui --input cohort.xlsx --ped cohort.ped --offline \
         --make_go_enrichments genes.tsv --make_humap_rwr genes.tsv \
         --plots all --output results
 
 Omit the workbook and pedigree to generate score files alone. Each model runs once for all workbooks. To reuse scores, pass the resulting files to the same flags. The loader recognises their headers. Saved scores retain the original model's weighting. Keep the validation and term files beside their score file to regenerate the corresponding plots.
 
-    python run_vase_ui.py --input another.xlsx --ped another.ped \
+    vase_ui --input another.xlsx --ped another.ped \
         --make_go_enrichments results/go_enrichment_scores.tsv \
         --make_humap_rwr results/humap_scores.tsv --output another_analysis
 
@@ -47,9 +58,9 @@ At b = 0.5 this is symmetric normalisation. Varying b balances the degree correc
 
 Tune both models on a shared training file, or specify one model with a generation flag. Optimisation requires the original genes and their reference data.
 
-    python run_vase_ui.py --optimise genes.tsv --offline --output tuning
-    python run_vase_ui.py --optimise --make_humap_rwr genes.tsv --output tuning_humap
-    python run_vase_ui.py --optimise --make_go_enrichments genes.tsv --output tuning_go
+    vase_ui --optimise genes.tsv --offline --output tuning
+    vase_ui --optimise --make_humap_rwr genes.tsv --output tuning_humap
+    vase_ui --optimise --make_go_enrichments genes.tsv --output tuning_go
 
 Each model directory includes a vector `optimisation.pdf` and a 300 dpi `optimisation.png` unless you specify `--plots none`. Panel A shows eligible settings from the final cross-validation search. Look up trial IDs in `parameter_search.tsv`. Panel B estimates performance on held-out outer folds, pooling accessions with equal weight. The faint lines show individual folds. The random baseline is the expected recovery under random ranking.
 
@@ -63,7 +74,7 @@ The pooled recovery curves show pointwise 95% bootstrap intervals from 1,000 acc
 
 To redraw all five figures per model and rebuild the stability and comparison tables without scoring or downloading references, run
 
-    python run_vase_ui.py --optimise --optimise-use-cached tuning
+    vase_ui --optimise --optimise-use-cached tuning
 
 This reads the saved TOML, summary and model TSVs, including rank changes and paired performance. It writes to `tuning/regenerated/` by default. Use `--output PATH` for another destination. The original methods report and manifest describe the fitting run. A run with `--plots none` also saves the tables needed for regeneration.
 
@@ -77,7 +88,7 @@ Both models use human complexes from [CORUM](https://mips.helmholtz-muenchen.de/
 
 Docker downloads the [human table](https://mips.helmholtz-muenchen.de/fastapi-corum/public/file/download_current_file?file_id=human&file_format=txt) and verifies the CORUM 5.3 checksum. For local runs save that release as `data/corum_human_5.3.tsv` or specify a CORUM export explicitly. The TSV must include `complex_id`, `organism` and `subunits_uniprot_id`. Only Human records are used. Semicolon-separated UniProt accessions are matched exactly, retaining isoform suffixes.
 
-    python run_vase_ui.py --optimise genes.tsv --corum-complexes corum_human.tsv --output tuning
+    vase_ui --optimise genes.tsv --corum-complexes corum_human.tsv --output tuning
 
 Individual validation retains all model-mapped panel accessions. The main `stratified_recovery.tsv` and figure distinguish a training protein sharing a CORUM complex, no such training protein, and no CORUM match. `outer_validation.tsv` records `corum_complex_ids` separately from the block label. Main deployment settings come from individual validation.
 

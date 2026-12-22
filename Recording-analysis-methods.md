@@ -2,7 +2,7 @@
 
 Add `--methods-report` to save a record of the whole invocation, including all workbook and PED pairs.
 
-    python run_vase_ui.py --input cohort.xlsx --ped cohort.ped \
+    vase_ui --input cohort.xlsx --ped cohort.ped \
         --undiagnosed families.txt --phenotype-similarity phenotypes.tsv \
         --methods-report --offline --output results
 

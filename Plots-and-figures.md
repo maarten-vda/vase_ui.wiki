@@ -12,7 +12,7 @@ All data analyses require a workbook and PED. Plots use transcript rows after op
 
 To create just the full collection, run
 
-    python run_vase_ui.py --input cohort.xlsx --ped cohort.ped --output results --plots all --no-reports
+    vase_ui --input cohort.xlsx --ped cohort.ped --output results --plots all --no-reports
 
 Basic mode writes figures beside the reports. Full mode places all available figures in `results/cohort_plots/`, with one PDF, editable SVG and 600 dpi PNG per figure and a combined `cohort_visualisations.pdf`. Each figure has a `_legend.txt` file. The combined PDF includes a numbered legend beneath each plot. Plots that lack usable data are omitted.
 
@@ -28,7 +28,7 @@ Basic mode writes figures beside the reports. Full mode places all available fig
 
 Use `--figure-style standard` for the default layout, `publication` for 85 mm compact and 180 mm wide figures, or `thesis` for 165 mm figures. Both print styles assemble lettered multi-panel figures with `--plots all`. The individual exports remain available.
 
-    python run_vase_ui.py --input cohort.xlsx --ped cohort.ped --output results \
+    vase_ui --input cohort.xlsx --ped cohort.ped --output results \
         --plots all --figure-style thesis --undiagnosed families.txt
 
 The gene recurrence scatter plot counts families with affected carriers on the horizontal axis and distinct reported sites on the vertical axis. Larger circles represent coincident genes. The flowchart counts distinct gene symbols after each applicable step, including optional panel filtering and undiagnosed family selection. The final group has affected carriers in at least two families. This descriptive subset does not change the workbook or impose an additional frequency filter.
@@ -65,7 +65,7 @@ The DNA helix appears while the selected tables load. Short same-file switches s
 
 To generate the workflow figures without reading a workbook or pedigree, run
 
-    python run_vase_ui.py --plot-programmatic-workflow --output output
+    vase_ui --plot-programmatic-workflow --output output
 
 The first page of `output/vase_workflow.pdf` groups the Python scripts by processing stage. The next four pages cover execution order, plotting, report processing, Gene Ontology scoring and HTML rendering. The figures contain no sample data.
 
